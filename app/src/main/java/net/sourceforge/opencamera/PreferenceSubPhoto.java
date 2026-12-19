@@ -136,6 +136,7 @@ public class PreferenceSubPhoto extends PreferenceSubScreen {
             if( !supports_raw || Build.VERSION.SDK_INT < Build.VERSION_CODES.S ) {
                 pg.removePreference(findPreference("preference_max_res"));
                 pg.removePreference(findPreference("preference_max_res_remosaic"));
+                pg.removePreference(findPreference("preference_max_res_pipeline"));
             }
             else if( supports_max_res_raw ) {
                 final int max_res_width = bundle.getInt("max_res_raw_width");
@@ -168,6 +169,7 @@ public class PreferenceSubPhoto extends PreferenceSubScreen {
                 String status = bundle.getString("max_res_raw_status");
                 pref.setSummary(getString(R.string.preference_max_res_unavailable) + (status != null ? "\n" + status : ""));
                 pg.removePreference(findPreference("preference_max_res_remosaic"));
+                pg.removePreference(findPreference("preference_max_res_pipeline"));
             }
         }
 

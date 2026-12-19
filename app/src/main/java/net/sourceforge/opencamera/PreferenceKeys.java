@@ -100,6 +100,8 @@ public class PreferenceKeys {
     /** Prefix for booleans recording that, for a given camera/lens, the maximum resolution has been automatically selected as the camera resolution (once only, so the user can then choose another). */
     public static final String MaxResAppliedPreferenceKeyPrefix = "preference_max_res_applied_";
 
+    public static final String MaxResPipelinePreferenceKey = "preference_max_res_pipeline";
+
     public static final String MaxResRemosaicPreferenceKey = "preference_max_res_remosaic";
 
     public static final String AllowRawForExpoBracketingPreferenceKey = "preference_raw_expo_bracketing";

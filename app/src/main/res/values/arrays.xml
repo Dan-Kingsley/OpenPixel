@@ -405,6 +405,14 @@
         <item>preference_hdr_contrast_enhancement_smart</item>
         <item>preference_hdr_contrast_enhancement_always</item>
     </string-array>
+    <string-array name="preference_max_res_pipeline_entries">
+        <item>@string/preference_max_res_pipeline_v1</item>
+        <item>@string/preference_max_res_pipeline_v2</item>
+    </string-array>
+    <string-array name="preference_max_res_pipeline_values">
+        <item>preference_max_res_pipeline_v1</item>
+        <item>preference_max_res_pipeline_v2</item>
+    </string-array>
     <string-array name="preference_max_res_remosaic_entries">
         <item>@string/preference_max_res_remosaic_auto</item>
         <item>@string/preference_max_res_remosaic_always</item>

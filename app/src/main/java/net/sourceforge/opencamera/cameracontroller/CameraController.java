@@ -567,6 +567,12 @@ public abstract class CameraController {
      */
     public abstract void setMaxResRaw(boolean want_max_res_raw, int remosaic_mode, boolean want_jpeg, boolean want_dng, float desqueeze, int merge_mode);
 
+    /** Selects how maximum resolution photos are requested: false for the original pipeline, true for the
+     *  "50mpxl pipeline v2". Only has an effect for Camera2, and when maximum resolution RAW is in use.
+     */
+    public void setMaxResPipelineV2(boolean want_v2) {
+    }
+
     /** Request a capture session compatible with high speed frame rates.
      *  This should be called only when the preview is paused or not yet started.
      */

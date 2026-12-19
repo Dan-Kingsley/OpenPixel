@@ -415,6 +415,11 @@ public abstract class BasicApplicationInterface implements ApplicationInterface 
     }
 
     @Override
+    public boolean getMaxResPipelineV2Pref() {
+        return false;
+    }
+
+    @Override
     public boolean useCamera2DummyCaptureHack() {
         return false;
     }

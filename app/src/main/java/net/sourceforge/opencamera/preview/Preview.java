@@ -2308,6 +2308,8 @@ public class Preview implements SurfaceHolder.Callback, TextureView.SurfaceTextu
         camera_controller.setMaxResRaw(this.supports_max_res_raw && !is_extension && applicationInterface.getMaxResRawPref(), applicationInterface.getMaxResRemosaicPref(),
                 applicationInterface.getMaxResJpegPref(), this.supports_raw && applicationInterface.getRawPref() != ApplicationInterface.RawPref.RAWPREF_JPEG_ONLY, getAnamorphicDesqueezeFactor(), applicationInterface.getMaxResMergeMode());
 
+        camera_controller.setMaxResPipelineV2(applicationInterface.getMaxResPipelineV2Pref());
+
         setupBurstMode();
 
         {

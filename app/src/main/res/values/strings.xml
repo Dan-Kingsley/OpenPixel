@@ -480,6 +480,10 @@
     <string name="preference_max_res">Maximum resolution</string>
     <string name="preference_max_res_summary">Offer the sensor\'s full resolution (e.g., 50MP on a Pixel 9 Pro) under Camera resolution, and select it now. Photos at that resolution are saved as JPEG and/or DNG (RAW), depending on your RAW setting. They\'re processed in the background, so you can keep taking photos or close the app - the photo is queued and will be saved when ready. The camera can\'t output JPEG at this resolution, so the JPEG is developed from the RAW data (basic processing). Works in Standard, Anamorphic, DRO, HDR, Noise Reduction, Expo bracketing, Focus bracketing and Fast burst modes (HDR and Noise Reduction merge the frames at full resolution); not in Panorama or camera extension modes. Files are large.</string>
     <string name="preference_max_res_unavailable">Not available for the current camera.</string>
+    <string name="preference_max_res_pipeline">50MP pipeline</string>
+    <string name="preference_max_res_pipeline_v1">Standard</string>
+    <string name="preference_max_res_pipeline_v2">50mpxl pipeline v2 (experimental)</string>
+    <string name="max_res_v2_failed">The camera rejected the 50mpxl pipeline v2 request, using the standard pipeline instead. Try again.</string>
     <string name="preference_max_res_remosaic">Maximum resolution RAW remosaic</string>
     <string name="preference_max_res_remosaic_auto">Automatic</string>
     <string name="preference_max_res_remosaic_always">Always remosaic</string>

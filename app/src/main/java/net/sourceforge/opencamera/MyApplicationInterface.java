@@ -1968,6 +1968,11 @@ public class MyApplicationInterface extends BasicApplicationInterface {
     }
 
     @Override
+    public boolean getMaxResPipelineV2Pref() {
+        return "preference_max_res_pipeline_v2".equals(sharedPreferences.getString(PreferenceKeys.MaxResPipelinePreferenceKey, "preference_max_res_pipeline_v1"));
+    }
+
+    @Override
     public int getMaxResRemosaicPref() {
         switch( sharedPreferences.getString(PreferenceKeys.MaxResRemosaicPreferenceKey, "preference_max_res_remosaic_auto") ) {
             case "preference_max_res_remosaic_always":

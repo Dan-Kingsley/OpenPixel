@@ -194,6 +194,7 @@ public interface ApplicationInterface {
     int getMaxResMergeMode(); // how frames are combined for maximum resolution photos, one of MaxResJob.MERGE_* (corresponds to merge_mode of CameraController.setMaxResRaw())
     boolean getMaxResJpegPref(); // whether to also provide a JPEG at maximum resolution (developed from the RAW), see CameraController.setMaxResRaw(), corresponds to want_jpeg
     int getMaxResRemosaicPref(); // see CameraController.setMaxResRaw(), corresponds to remosaic_mode (one of MaxResRaw.REMOSAIC_*)
+    boolean getMaxResPipelineV2Pref(); // whether to use the "50mpxl pipeline v2", see CameraController.setMaxResPipelineV2()
     boolean useCamera2DummyCaptureHack(); // whether to enable CameraController.setDummyCaptureHack() for Camera2 API
     boolean useCamera2FakeFlash(); // whether to enable CameraController.setUseCamera2FakeFlash() for Camera2 API
     boolean useCamera2FastBurst(); // whether to enable Camera2's captureBurst() for faster taking of expo-bracketing photos (generally should be true, but some devices have problems with captureBurst())

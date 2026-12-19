@@ -272,6 +272,8 @@ public class CameraController2 extends CameraController {
     private String max_res_physical_id;
     private CameraCharacteristics max_res_characteristics;
     private boolean max_res_raw_active; // whether imageReaderRaw is a maximum resolution reader (in which case we capture RAW only)
+    private boolean want_max_res_pipeline_v2; // whether to use the "50mpxl pipeline v2" still request (see setupMaxResStillRequestV2)
+    private static final java.util.Set<String> max_res_v2_rejected = java.util.Collections.synchronizedSet(new java.util.HashSet<String>()); // cameras/lenses whose HAL rejected a v2 request (until the app restarts)
     private OnImageAvailableListener onImageAvailableListener;
     private OnRawImageAvailableListener onRawImageAvailableListener;
     private PictureCallback picture_cb;
@@ -953,7 +955,13 @@ public class CameraController2 extends CameraController {
                 capture_result = capture_results.remove();
                 image = images.remove();
             }
-            queueMaxResRaw(image, capture_result);
+            if( verifyMaxResV2Result(capture_result) ) {
+                queueMaxResRaw(image, capture_result);
+            }
+            else {
+                image.close();
+                retryRawAcquire();
+            }
             boolean completed = false;
             boolean call_takePhotoPartial = false;
             synchronized( background_camera_lock ) {
@@ -4340,11 +4348,79 @@ public class CameraController2 extends CameraController {
         });
     }
 
+    @Override
+    public void setMaxResPipelineV2(boolean want_v2) {
+        // only affects capture requests and how results are checked, so can be changed at any time
+        this.want_max_res_pipeline_v2 = want_v2;
+    }
+
+    private String maxResV2Key() {
+        return cameraIdS + "/" + cameraIdSPhysical;
+    }
+
+    /** Whether maximum resolution photos currently use pipeline v2. If the camera HAL rejected a v2 request for this
+     *  camera/lens, we go back to the original pipeline until the app is restarted.
+     */
+    private boolean useMaxResV2() {
+        return want_max_res_pipeline_v2 && !max_res_v2_rejected.contains(maxResV2Key());
+    }
+
+    /** 50mpxl pipeline v2: a deliberately minimal maximum resolution request. Only the sensor pixel mode is changed - the
+     *  crop region, metering regions, ZSL and physical camera keys are left exactly as for a normal still (the HAL maps
+     *  them itself) - and the lens shading map is requested so that the DNG can be corrected. For bursts, AE and AWB
+     *  are locked so that frames match. The result's pixel mode is checked in verifyMaxResV2Result().
+     */
+    @RequiresApi(api = Build.VERSION_CODES.S)
+    private void setupMaxResStillRequestV2(CaptureRequest.Builder stillBuilder) {
+        stillBuilder.set(CaptureRequest.SENSOR_PIXEL_MODE, CameraMetadata.SENSOR_PIXEL_MODE_MAXIMUM_RESOLUTION);
+        try {
+            stillBuilder.set(CaptureRequest.STATISTICS_LENS_SHADING_MAP_MODE, CameraMetadata.STATISTICS_LENS_SHADING_MAP_MODE_ON);
+        }
+        catch(Exception e) {
+            Log.w(TAG, "can't enable lens shading map: " + e);
+        }
+        if( n_burst_total > 1 ) {
+            stillBuilder.set(CaptureRequest.CONTROL_AE_LOCK, true);
+            stillBuilder.set(CaptureRequest.CONTROL_AWB_LOCK, true);
+        }
+    }
+
+    /** For pipeline v2: checks that the camera really read out the sensor at maximum resolution. If not, the image isn't kept.
+     * @return Whether the result is okay to use.
+     */
+    private boolean verifyMaxResV2Result(CaptureResult result) {
+        if( !useMaxResV2() || Build.VERSION.SDK_INT < Build.VERSION_CODES.S )
+            return true;
+        Integer mode = result.get(CaptureResult.SENSOR_PIXEL_MODE);
+        if( mode != null && mode == CameraMetadata.SENSOR_PIXEL_MODE_MAXIMUM_RESOLUTION )
+            return true;
+        Log.e(TAG, "max res v2: result SENSOR_PIXEL_MODE is " + mode + ", not MAXIMUM_RESOLUTION - discarding image");
+        max_res_v2_rejected.add(maxResV2Key());
+        showMaxResV2Error();
+        return false;
+    }
+
+    private void showMaxResV2Error() {
+        if( !(context instanceof Activity) )
+            return;
+        final Context app_context = context.getApplicationContext();
+        ((Activity)context).runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                Toast.makeText(app_context, R.string.max_res_v2_failed, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
     /** Adjusts a still capture request, so that it captures RAW at the sensor's maximum resolution.
      *  The request must only target the maximum resolution RAW stream.
      */
     @RequiresApi(api = Build.VERSION_CODES.S)
     private void setupMaxResStillRequest(CaptureRequest.Builder stillBuilder) {
+        if( useMaxResV2() ) {
+            setupMaxResStillRequestV2(stillBuilder);
+            return;
+        }
         stillBuilder.set(CaptureRequest.SENSOR_PIXEL_MODE, CameraMetadata.SENSOR_PIXEL_MODE_MAXIMUM_RESOLUTION);
         // ZSL buffers are in the default (binned) mode
         stillBuilder.set(CaptureRequest.CONTROL_ENABLE_ZSL, false);
@@ -8522,6 +8598,12 @@ public class CameraController2 extends CameraController {
                 Log.d(TAG, "reason: " + failure.getReason());
                 Log.d(TAG, "was image captured?: " + failure.wasImageCaptured());
                 Log.d(TAG, "sequenceId: " + failure.getSequenceId());
+            }
+            if( max_res_raw_active && useMaxResV2() ) {
+                // the HAL rejected the v2 request: use the original pipeline from now on (until the app restarts)
+                Log.e(TAG, "max res v2 capture failed, reason " + failure.getReason());
+                max_res_v2_rejected.add(maxResV2Key());
+                showMaxResV2Error();
             }
             super.onCaptureFailed(session, request, failure); // API docs say this does nothing, but call it just to be safe
         }
